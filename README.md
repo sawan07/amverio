@@ -3,7 +3,8 @@
 Welcome to **AMVERIO**, a state-of-the-art autonomous conversational agent platform for modern businesses.
 
 This repository powers:
-1. **The AMVERIO Futuristic Marketing Website** (`/` -> `static/index.html`), built with the **Concept 4 Cyber Eye Aperture** design, dynamic telemetry, holographic live preview, and multi-vertical feature showcase (**ShopFlow**, **BookPulse**, **DineSync**, and **SitePulse**).
+1. **The Amverio marketing website** (`/` -> `static/index.html`) with one page per agent: `/dinesync`, `/bookpulse`, `/shopflow`, `/sitepulse` (`static/<agent>.html`), plus `/about`, `/privacy` and `/terms`. Brand files are in `static/brand/`; `static/sitemap.xml`, `static/llms.txt`, `static/favicon.svg` and `static/404.html` are served from the site root.
+   The previous homepage lives at `static/legacy/index.html` and is served at the root of **legacy.amverio.co.uk** (any host starting with `legacy.`). Every response on that host carries `X-Robots-Tag: noindex`. To enable it: add a Cloudflare DNS record for `legacy` pointing at the VPS, and add `https://legacy.amverio.co.uk` to this app's domains in Coolify.
 2. **The Copper Fork Live Demo Platform** (`/demo`, `/restaurant` -> `static/demo.html`), powered by **DineSync** (AI Restaurant Assistant) featuring real-time table reservations, menu browsing, food ordering (pickup & delivery), single-use Stripe payment links directly in conversation, and Brevo transactional confirmation emails.
 
 ---

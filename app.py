@@ -858,6 +858,51 @@ for _path in domain.domain_paths():
     app.add_api_route(f"/{_path}/", _demo_page, methods=["GET", "HEAD"], include_in_schema=False)
 
 
+# --- Marketing site -------------------------------------------------------
+# amverio.co.uk serves the new marketing site (static/index.html plus one page
+# per agent, plus /about, /privacy and /terms). legacy.amverio.co.uk serves the previous homepage
+# (static/legacy/index.html); every other path on the legacy host (demo, admin,
+# API, webhooks) behaves exactly as on the main host, and all legacy responses
+# carry X-Robots-Tag: noindex so search engines only index the main site.
+# Unknown paths get static/404.html (StaticFiles html mode).
+_static_dir = os.path.join(_here, "static")
+LEGACY_HOST_PREFIX = "legacy."
+
+
+def _request_host(request: Request) -> str:
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
+    return host.split(",")[0].strip().lower()
+
+
+@app.middleware("http")
+async def _legacy_site(request: Request, call_next):
+    if not _request_host(request).startswith(LEGACY_HOST_PREFIX):
+        return await call_next(request)
+    if request.method in ("GET", "HEAD") and request.url.path in ("/", "/index.html"):
+        response = FileResponse(os.path.join(_static_dir, "legacy", "index.html"))
+    else:
+        response = await call_next(request)
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+def _static_page(filename: str):
+    def handler():
+        return FileResponse(os.path.join(_static_dir, filename))
+    return handler
+
+
+for _slug in ("dinesync", "bookpulse", "shopflow", "sitepulse", "about", "privacy", "terms"):
+    app.add_api_route(f"/{_slug}", _static_page(f"{_slug}.html"), methods=["GET", "HEAD"], include_in_schema=False)
+
+
+def _favicon():
+    return FileResponse(os.path.join(_static_dir, "favicon.svg"), media_type="image/svg+xml")
+
+
+app.add_api_route("/favicon.ico", _favicon, methods=["GET", "HEAD"], include_in_schema=False)
+
+
 # Serve static files (index.html at root is the Amverio marketing site).
 app.mount("/static", StaticFiles(directory=os.path.join(_here, "static")), name="static_dir")
 app.mount("/", StaticFiles(directory=os.path.join(_here, "static"), html=True), name="static")
