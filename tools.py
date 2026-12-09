@@ -247,12 +247,14 @@ def _is_valid_email(email: str) -> bool:
     return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email.strip()))
 
 
-def _create_stripe_payment_link(order_id: str, line_items: list, total: float, customer_email: str, customer_name: str) -> str:
+def _create_stripe_payment_link(order_id: str, line_items: list, total: float, customer_email: str, customer_name: str, success_url: str = None) -> str:
     """
     Creates a Stripe Payment Link (https://buy.stripe.com/test_...) in sandbox/test mode.
     Payment Links are clean, direct URLs without fragile client-side #hash fragments that
     get truncated by LLMs or messaging apps.
     Falls back to Checkout Sessions or demo link if necessary.
+    success_url overrides where Stripe sends the customer after paying (the
+    other demos use their own page instead of the restaurant's order-success).
     """
     stripe_key = os.environ.get("STRIPE_SECRET_KEY", "").strip()
     if not stripe_key:
@@ -266,7 +268,7 @@ def _create_stripe_payment_link(order_id: str, line_items: list, total: float, c
             ("metadata[customer_email]", customer_email),
             ("restrictions[completed_sessions][limit]", "1"),
             ("after_completion[type]", "redirect"),
-            ("after_completion[redirect][url]", f"https://amverio.co.uk/order-success?order_id={order_id}&session_id={{CHECKOUT_SESSION_ID}}"),
+            ("after_completion[redirect][url]", success_url or f"https://amverio.co.uk/order-success?order_id={order_id}&session_id={{CHECKOUT_SESSION_ID}}"),
         ]
         for idx, item in enumerate(line_items):
             unit_pence = int(round(item["unit_price"] * 100))
@@ -305,7 +307,7 @@ def _create_stripe_payment_link(order_id: str, line_items: list, total: float, c
         form_fields = [
             ("mode", "payment"),
             ("customer_email", customer_email),
-            ("success_url", f"https://amverio.co.uk/order-success?order_id={order_id}&session_id={{CHECKOUT_SESSION_ID}}"),
+            ("success_url", success_url or f"https://amverio.co.uk/order-success?order_id={order_id}&session_id={{CHECKOUT_SESSION_ID}}"),
             ("cancel_url", "https://amverio.co.uk/order-cancel"),
             ("client_reference_id", order_id),
             ("metadata[order_id]", order_id),

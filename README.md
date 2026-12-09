@@ -5,7 +5,12 @@ Welcome to **AMVERIO**, a state-of-the-art autonomous conversational agent platf
 This repository powers:
 1. **The Amverio marketing website** (`/` -> `static/index.html`) with one page per agent: `/dinesync`, `/bookpulse`, `/shopflow`, `/sitepulse` (`static/<agent>.html`), plus `/about`, `/privacy`, `/terms` and `/contact`. The contact form posts to `/api/contact` (`contact.py`), which emails the enquiry through the Brevo settings used for order emails to `CONTACT_TO_EMAIL` (default hello@amverio.co.uk), with the visitor as Reply-To. Brand files are in `static/brand/`; `static/sitemap.xml`, `static/llms.txt`, `static/favicon.svg` and `static/404.html` are served from the site root.
    The previous homepage lives at `static/legacy/index.html` and is served at the root of **legacy.amverio.co.uk** (any host starting with `legacy.`). Every response on that host carries `X-Robots-Tag: noindex`. To enable it: add a Cloudflare DNS record for `legacy` pointing at the VPS, and add `https://legacy.amverio.co.uk` to this app's domains in Coolify.
-2. **The Copper Fork Live Demo Platform** (`/demo`, `/restaurant` -> `static/demo.html`), powered by **DineSync** (AI Restaurant Assistant) featuring real-time table reservations, menu browsing, food ordering (pickup & delivery), single-use Stripe payment links directly in conversation, and Brevo transactional confirmation emails.
+2. **Live demos** (`static/demo.html`): `/demo` lists the agents, and each has its own page, all on fictional businesses:
+   - `/demo/bookpulse`: BookPulse at Lumen & Lark, a salon (`demo_salon.py`): services, availability, booking, rescheduling and cancelling, held in memory.
+   - `/demo/shopflow`: ShopFlow at Fernside Outdoor, an outdoor shop (`demo_shop.py`): product search, details, add-ons and a Stripe test-mode checkout link.
+   - `/demo/sitepulse`: SitePulse at Harbour Lane Accountants (`demo_website.py`): answers from a small knowledge base and lead capture, held in memory.
+   - `/demo/dinesync` (also `/restaurant`, `/client-demo`): DineSync at The Copper Fork (`tools.py`, `data.py`): table booking, food ordering, Stripe payment links and Brevo confirmation emails.
+   Agents are registered in `domain.py`. The BookPulse, ShopFlow and SitePulse demos keep their bookings, orders and leads in memory only (they reset on redeploy) and send no texts or emails.
 
 ---
 

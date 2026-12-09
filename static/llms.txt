@@ -11,7 +11,13 @@
 
 ## Try it
 
-- [Live DineSync demo](https://amverio.co.uk/demo): order or book a table at The Copper Fork, a sample restaurant.
+Live demos on fictional sample businesses (payments use Stripe test mode):
+
+- [All live demos](https://amverio.co.uk/demo)
+- [BookPulse demo](https://amverio.co.uk/demo/bookpulse): book, move or cancel an appointment at Lumen & Lark, a sample salon.
+- [ShopFlow demo](https://amverio.co.uk/demo/shopflow): find products and check out at Fernside Outdoor, a sample outdoor shop.
+- [SitePulse demo](https://amverio.co.uk/demo/sitepulse): ask Harbour Lane Accountants, a sample accountancy firm, a question and leave an enquiry.
+- [DineSync demo](https://amverio.co.uk/demo/dinesync): book a table or order food at The Copper Fork, a sample restaurant.
 
 ## Company
 

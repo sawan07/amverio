@@ -351,7 +351,7 @@ def chat(req: ChatRequest, request: Request):
             thread_id=req.thread_id,
             reply=(
                 "You have reached the message limit for this public demo session. "
-                "Please click **'New order'** above to start a fresh conversation, "
+                "Please click **'Start again'** above to start a fresh conversation, "
                 "or sign in with authorized BA credentials for unlimited live demos."
             ),
         )
