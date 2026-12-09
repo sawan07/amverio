@@ -4,10 +4,10 @@
 
 ## Products
 
-- [DineSync](https://amverio.co.uk/dinesync): AI restaurant assistant that takes table bookings and takeaway or delivery orders in conversation, checks live availability and sends a secure payment link and receipt.
 - [BookPulse](https://amverio.co.uk/bookpulse): AI receptionist for salons, clinics and practices that books, reschedules and cancels appointments 24/7 and stays in sync with the calendar and staff availability.
 - [ShopFlow](https://amverio.co.uk/shopflow): AI sales assistant for online shops that helps customers find products, answers product questions, suggests add-ons and sends an instant Stripe checkout link.
 - [SitePulse](https://amverio.co.uk/sitepulse): AI website assistant that answers visitors' questions 24/7, qualifies them as leads, captures their details and passes hot leads to a CRM or team.
+- [DineSync](https://amverio.co.uk/dinesync): AI restaurant assistant that takes table bookings and takeaway or delivery orders in conversation, checks live availability and sends a secure payment link and receipt.
 
 ## Try it
 
@@ -21,4 +21,6 @@
 
 ## Contact
 
+- [Contact page](https://amverio.co.uk/contact)
+- Phone: 020 3468 8882
 - Email: hello@amverio.co.uk

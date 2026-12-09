@@ -50,6 +50,7 @@ from openai import OpenAI
 import domain
 import data
 import db
+import contact as contact_form
 import chat as chat_engine
 from twilio.request_validator import RequestValidator
 import whatsapp as whatsapp_layer
@@ -194,6 +195,16 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     thread_id: str
     reply: str
+
+
+class ContactRequest(BaseModel):
+    name: str = ""
+    email: str = ""
+    phone: str = ""
+    company: str = ""
+    interest: str = ""
+    message: str = ""
+    website: str = ""  # honeypot: real visitors never fill this in
 
 
 app = FastAPI(title="Amverio Demo")
@@ -410,6 +421,56 @@ class OrderStatusUpdate(BaseModel):
 
 class ReservationStatusUpdate(BaseModel):
     status: str
+
+
+_contact_requests: dict = {}
+CONTACT_MAX_PER_HOUR = 5
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+@app.post("/api/contact")
+def contact(req: ContactRequest, request: Request):
+    """Website contact form (/contact). Emails the enquiry to the Amverio inbox."""
+    if req.website.strip():
+        return {"ok": True}  # silently drop bots that fill the honeypot
+
+    name = req.name.strip()[:120]
+    email = req.email.strip()[:200]
+    message = req.message.strip()[:4000]
+    if not name or not email or not message:
+        raise HTTPException(status_code=400, detail="Please add your name, email and a message.")
+    if not _EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Please check your email address.")
+
+    client_ip = (
+        request.headers.get("cf-connecting-ip")
+        or request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        or (request.client.host if request.client else "unknown")
+    )
+    now = time.time()
+    recent = [t for t in _contact_requests.get(client_ip, []) if now - t < 3600]
+    if len(recent) >= CONTACT_MAX_PER_HOUR:
+        raise HTTPException(
+            status_code=429,
+            detail="You've sent several messages already. Please call us on 020 3468 8882.",
+        )
+    recent.append(now)
+    _contact_requests[client_ip] = recent
+
+    sent = contact_form.send_contact_message(
+        name=name,
+        email=email,
+        phone=req.phone.strip()[:40],
+        company=req.company.strip()[:160],
+        interest=req.interest.strip()[:60],
+        message=message,
+    )
+    if not sent:
+        raise HTTPException(
+            status_code=502,
+            detail="Sorry, we couldn't send your message. Please call us on 020 3468 8882 or email hello@amverio.co.uk.",
+        )
+    return {"ok": True}
 
 
 @app.post("/api/admin/login")
@@ -860,7 +921,7 @@ for _path in domain.domain_paths():
 
 # --- Marketing site -------------------------------------------------------
 # amverio.co.uk serves the new marketing site (static/index.html plus one page
-# per agent, plus /about, /privacy and /terms). legacy.amverio.co.uk serves the previous homepage
+# per agent, plus /about, /privacy, /terms and /contact). legacy.amverio.co.uk serves the previous homepage
 # (static/legacy/index.html); every other path on the legacy host (demo, admin,
 # API, webhooks) behaves exactly as on the main host, and all legacy responses
 # carry X-Robots-Tag: noindex so search engines only index the main site.
@@ -892,7 +953,7 @@ def _static_page(filename: str):
     return handler
 
 
-for _slug in ("dinesync", "bookpulse", "shopflow", "sitepulse", "about", "privacy", "terms"):
+for _slug in ("bookpulse", "shopflow", "sitepulse", "dinesync", "about", "privacy", "terms", "contact"):
     app.add_api_route(f"/{_slug}", _static_page(f"{_slug}.html"), methods=["GET", "HEAD"], include_in_schema=False)
 
 
