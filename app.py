@@ -41,7 +41,7 @@ if os.path.exists(_env_file):
         pass
 
 from fastapi import FastAPI, HTTPException, Request, Response, Header, Cookie, Depends, BackgroundTasks
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional
@@ -56,6 +56,7 @@ from twilio.request_validator import RequestValidator
 import whatsapp as whatsapp_layer
 import meta_whatsapp
 import messenger
+import cms as cms_content
 from twilio.twiml.messaging_response import MessagingResponse
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -1079,7 +1080,8 @@ for _path in domain.domain_paths():
 
 # --- Marketing site -------------------------------------------------------
 # amverio.co.uk serves the new marketing site (static/index.html plus one page
-# per agent, plus /about, /privacy, /terms, /contact, /pricing and /trial). legacy.amverio.co.uk serves the previous homepage
+# per agent, plus /about, /privacy, /terms, /contact, /pricing and /trial),
+# and the blog (/blog, content from Strapi via cms.py). legacy.amverio.co.uk serves the previous homepage
 # (static/legacy/index.html); every other path on the legacy host (demo, admin,
 # API, webhooks) behaves exactly as on the main host, and all legacy responses
 # carry X-Robots-Tag: noindex so search engines only index the main site.
@@ -1105,14 +1107,56 @@ async def _legacy_site(request: Request, call_next):
     return response
 
 
-def _static_page(filename: str):
+def _static_page(filename: str, path: str):
+    """Serves a marketing page, with the title/description the SEO team set in Strapi (Page SEO), if any."""
     def handler():
-        return FileResponse(os.path.join(_static_dir, filename))
+        with open(os.path.join(_static_dir, filename), encoding="utf-8") as f:
+            page_html = f.read()
+        return HTMLResponse(cms_content.apply_page_seo(page_html, path))
     return handler
 
 
+app.add_api_route("/", _static_page("index.html", "/"), methods=["GET", "HEAD"], include_in_schema=False)
 for _slug in ("bookpulse", "shopflow", "sitepulse", "dinesync", "about", "privacy", "terms", "contact", "pricing", "trial"):
-    app.add_api_route(f"/{_slug}", _static_page(f"{_slug}.html"), methods=["GET", "HEAD"], include_in_schema=False)
+    app.add_api_route(f"/{_slug}", _static_page(f"{_slug}.html", f"/{_slug}"), methods=["GET", "HEAD"], include_in_schema=False)
+
+
+# --- Blog (content from Strapi, see cms.py and docs/cms.md) -------------------
+@app.get("/blog", include_in_schema=False)
+@app.get("/blog/", include_in_schema=False)
+def blog_index(page: int = 1):
+    return HTMLResponse(cms_content.render_blog_index(max(1, min(page, 500))))
+
+
+@app.get("/blog/rss.xml", include_in_schema=False)
+def blog_rss():
+    return Response(content=cms_content.render_rss(), media_type="application/rss+xml")
+
+
+@app.get("/blog/{slug}", include_in_schema=False)
+def blog_post(slug: str):
+    post = cms_content.get_post(slug)
+    if not post:
+        return FileResponse(os.path.join(_static_dir, "404.html"), status_code=404)
+    return HTMLResponse(cms_content.render_post(post))
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def sitemap():
+    with open(os.path.join(_static_dir, "sitemap.xml"), encoding="utf-8") as f:
+        base = f.read()
+    return Response(content=cms_content.sitemap_with_posts(base), media_type="application/xml")
+
+
+@app.post("/api/cms/revalidate", include_in_schema=False)
+def cms_revalidate(request: Request):
+    """Strapi webhook: clears the content cache so a publish shows up immediately."""
+    expected = os.environ.get("STRAPI_WEBHOOK_SECRET", "").strip()
+    supplied = request.headers.get("x-webhook-secret", "")
+    if not expected or not secrets.compare_digest(expected, supplied):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    cms_content.clear_cache()
+    return {"ok": True}
 
 
 def _favicon():

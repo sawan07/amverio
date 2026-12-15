@@ -55,6 +55,9 @@ This repository powers:
 
 ---
 
+### 4. Blog and page SEO (Strapi)
+The blog (`/blog`, `/blog/<slug>`, `/blog/rss.xml`) and the title/description of each marketing page are edited by the SEO team in a Strapi CMS that lives in `cms/` and runs as its own Coolify service at cms.amverio.co.uk. `cms.py` fetches the content (cached for a few minutes, served stale if Strapi is down) and renders it in the site's design. Blog posts are added to `/sitemap.xml` automatically. Setup and day-to-day use: [docs/cms.md](docs/cms.md).
+
 ## Local Setup
 
 ### 1. Prerequisites

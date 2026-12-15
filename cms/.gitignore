@@ -1,0 +1,11 @@
+node_modules/
+.tmp/
+.cache/
+.strapi/
+build/
+dist/
+.env
+data/
+public/uploads/*
+!public/uploads/.gitkeep
+*.log

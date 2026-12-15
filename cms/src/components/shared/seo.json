@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_shared_seos",
+  "info": {
+    "displayName": "SEO",
+    "icon": "search",
+    "description": "How this post appears in Google and when shared. Leave blank to use the title and excerpt."
+  },
+  "options": {},
+  "attributes": {
+    "metaTitle": { "type": "string", "maxLength": 70 },
+    "metaDescription": { "type": "text", "maxLength": 170 },
+    "shareImage": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "canonicalUrl": { "type": "string" },
+    "noIndex": { "type": "boolean", "default": false }
+  }
+}

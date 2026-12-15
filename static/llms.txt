@@ -35,3 +35,4 @@ Live demos on fictional sample businesses (payments use Stripe test mode):
 - [Contact page](https://amverio.co.uk/contact)
 - Phone: 020 3468 8882
 - Email: hello@amverio.co.uk
+- [Blog](https://amverio.co.uk/blog): guides on AI assistants, bookings and customer messaging

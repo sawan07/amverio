@@ -1,0 +1,17 @@
+{
+  "kind": "collectionType",
+  "collectionName": "page_seos",
+  "info": {
+    "singularName": "page-seo",
+    "pluralName": "page-seos",
+    "displayName": "Page SEO",
+    "description": "Google title and description for a page of amverio.co.uk. Path examples: /, /bookpulse, /pricing"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "path": { "type": "string", "required": true, "unique": true, "regex": "^/[a-z0-9\\-/]*$" },
+    "metaTitle": { "type": "string", "maxLength": 70 },
+    "metaDescription": { "type": "text", "maxLength": 170 }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "collectionType",
+  "collectionName": "posts",
+  "info": {
+    "singularName": "post",
+    "pluralName": "posts",
+    "displayName": "Blog post",
+    "description": "Articles shown at amverio.co.uk/blog"
+  },
+  "options": { "draftAndPublish": true },
+  "pluginOptions": {},
+  "attributes": {
+    "title": { "type": "string", "required": true, "maxLength": 120 },
+    "slug": { "type": "uid", "targetField": "title", "required": true },
+    "excerpt": { "type": "text", "required": true, "maxLength": 300 },
+    "category": { "type": "string", "maxLength": 40 },
+    "cover": { "type": "media", "multiple": false, "required": false, "allowedTypes": ["images"] },
+    "content": { "type": "blocks", "required": true },
+    "authorName": { "type": "string", "maxLength": 80 },
+    "seo": { "type": "component", "repeatable": false, "component": "shared.seo" }
+  }
+}
