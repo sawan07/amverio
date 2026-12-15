@@ -51,17 +51,17 @@ img,svg{max-width:100%}
 <body>
 <div style="font-family: Inter, system-ui, -apple-system, sans-serif; color: #0B1020; background: #FFFFFF; font-size: 17px; line-height: 1.5; letter-spacing: -0.01em">
 <header style="background: rgba(10,16,32,0.86); border-bottom: 1px solid rgba(255,255,255,0.08)">
-<div style="max-width: 1024px; margin: 0 auto; padding: 0 24px; min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; font-size: 13px; color: #C3CAD8">
-<a href="/" aria-label="Amverio home" style="display: flex; align-items: center; gap: 8px; color: #FFFFFF; font-weight: 600; font-size: 14px; letter-spacing: 0.14em"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path d="M3.2 25.3 A23 23 0 0 1 44.8 25.3" stroke="#6FA6FF" stroke-width="5" fill="none" stroke-linecap="round"></path><polygon points="11,42 24,17 37,42 31.5,42 24,27.6 16.5,42" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"></polygon><circle cx="24" cy="35" r="3" fill="#6FA6FF"></circle></svg>AMVERIO</a>
+<div style="max-width: 1024px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; font-size: 13px; color: #C3CAD8">
+<a href="/" aria-label="Amverio home" style="display: flex; align-items: center; gap: 10px; color: #FFFFFF; font-weight: 600; font-size: 19px; letter-spacing: 0.14em"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><path d="M3.2 25.3 A23 23 0 0 1 44.8 25.3" stroke="#6FA6FF" stroke-width="5" fill="none" stroke-linecap="round"></path><polygon points="11,42 24,17 37,42 31.5,42 24,27.6 16.5,42" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"></polygon><circle cx="24" cy="35" r="3" fill="#6FA6FF"></circle></svg>AMVERIO</a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 8px 32px">
 <a href="/bookpulse">BookPulse</a>
 <a href="/shopflow">ShopFlow</a>
 <a href="/sitepulse">SitePulse</a>
 <a href="/dinesync">DineSync</a>
-<a href="#how">How it works</a>
+<a href="/pricing">Pricing</a>
 <a href="/contact">Contact</a>
 </nav>
-<a href="/demo" style="color: #FFFFFF; font-weight: 500">Try the demo</a>
+<div style="display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap"><a href="/demo" style="color: #FFFFFF; font-weight: 500">Try the demo</a><a href="/trial" style="padding: 8px 16px; background: #1F6AE0; color: #FFFFFF; border-radius: 999px; font-weight: 500">Get a free trial</a></div>
 </div>
 </header>
 <section style="background: #0A1020; color: #EEF1F7">
@@ -89,6 +89,11 @@ img,svg{max-width:100%}
 <h2 style="font-size: 15px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6478; margin-bottom: 8px">Office</h2>
 <address style="font-style: normal; font-size: 18px; color: #3B4356; line-height: 1.6">Amverio Ltd<br>Suite RA01<br>195-197 Wood Street<br>London E17 3NU</address>
 </div>
+<div style="background: #0A1020; color: #EEF1F7; border-radius: 20px; padding: 24px">
+<p style="font-size: 17px; font-weight: 600; margin-bottom: 6px">Ready to try it on your business?</p>
+<p style="font-size: 16px; color: #C3CAD8; margin-bottom: 10px">Get your own AI agent free for 14 days.</p>
+<a href="/trial" style="font-size: 16px; color: #6FA6FF">Get a free trial ›</a>
+</div>
 <div style="background: #EEF2F8; border-radius: 20px; padding: 24px">
 <p style="font-size: 17px; font-weight: 600; margin-bottom: 6px">Want to see an agent first?</p>
 <p style="font-size: 16px; color: #3B4356; margin-bottom: 10px">Try any of our agents on a sample business.</p>
@@ -108,7 +113,7 @@ img,svg{max-width:100%}
 <div><label for="cf-interest" style="display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px">What are you interested in?</label>
 <select id="cf-interest" name="interest" style="width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; color: #0B1020; background: #FFFFFF; border: 1px solid #C3CAD8; border-radius: 12px; padding: 12px 14px">
 <option value="Not sure yet">Not sure yet</option>
-<option value="BookPulse">BookPulse – salons, clinics and practices</option>
+<option value="BookPulse">BookPulse – appointments and bookings</option>
 <option value="ShopFlow">ShopFlow – online shops</option>
 <option value="SitePulse">SitePulse – website assistant</option>
 <option value="DineSync">DineSync – restaurants</option>
@@ -152,14 +157,14 @@ img,svg{max-width:100%}
 <footer style="background: #EEF2F8; color: #505A6E; font-size: 13px">
 <div style="max-width: 1024px; margin: 0 auto; padding: 0 24px 40px">
 <div style="border-top: 1px solid #D7DDE8; padding-top: 32px; display: flex; flex-wrap: wrap; gap: 32px 72px; margin-bottom: 32px">
-<div style="display: flex; align-items: center; gap: 8px; color: #0B1020; font-weight: 600; font-size: 14px; letter-spacing: 0.14em; flex: 1 1 200px"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="M3.2 25.3 A23 23 0 0 1 44.8 25.3" stroke="#2F7BF0" stroke-width="5" fill="none" stroke-linecap="round"></path><polygon points="11,42 24,17 37,42 31.5,42 24,27.6 16.5,42" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"></polygon><circle cx="24" cy="35" r="3" fill="#2F7BF0"></circle></svg>AMVERIO</div>
+<div style="display: flex; align-items: center; gap: 12px; color: #0B1020; font-weight: 600; font-size: 22px; letter-spacing: 0.14em; flex: 1 1 200px; align-self: flex-start"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M3.2 25.3 A23 23 0 0 1 44.8 25.3" stroke="#2F7BF0" stroke-width="5" fill="none" stroke-linecap="round"></path><polygon points="11,42 24,17 37,42 31.5,42 24,27.6 16.5,42" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"></polygon><circle cx="24" cy="35" r="3" fill="#2F7BF0"></circle></svg>AMVERIO</div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="font-weight: 600; color: #0B1020">Products</div>
 <a href="/bookpulse">BookPulse</a><a href="/shopflow">ShopFlow</a><a href="/sitepulse">SitePulse</a><a href="/dinesync">DineSync</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="font-weight: 600; color: #0B1020">Company</div>
-<a href="/about">About</a><a href="/contact">Contact</a><a href="/demo">Live demo</a>
+<a href="/about">About</a><a href="/pricing">Pricing</a><a href="/trial">Free trial</a><a href="/demo">Live demos</a><a href="/contact">Contact</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="font-weight: 600; color: #0B1020">Legal</div>

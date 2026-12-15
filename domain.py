@@ -4,7 +4,7 @@ Domain registry for the Amverio platform demo.
 Each entry describes one agent persona/vertical available in this demo:
 its tool schemas/functions, system prompt, and UI branding:
 
-    get_domain("salon")         -- BookPulse at Lumen & Lark (demo_salon.py).
+    get_domain("salon")         -- BookPulse at Lumen & Lark, a studio (demo_salon.py).
     get_domain("shop")          -- ShopFlow at Fernside Outdoor (demo_shop.py).
     get_domain("website")       -- SitePulse at Harbour Lane Accountants (demo_website.py).
     get_domain("restaurant")    -- DineSync at The Copper Fork: table booking + food ordering.
@@ -68,21 +68,21 @@ def _load_salon() -> dict:
     return _load_demo("demo_salon", {
         "id": "salon",
         "brand_name": "Lumen & Lark",
-        "brand_tag": "BOOKPULSE · AI RECEPTIONIST",
-        "greeting": "Hi, welcome to Lumen & Lark. I'm BookPulse, the salon's AI receptionist. I can book, move or cancel an appointment, or answer any questions. What can I do for you?",
+        "brand_tag": "BOOKPULSE · AI BOOKING ASSISTANT",
+        "greeting": "Hi, welcome to Lumen & Lark. I'm BookPulse, the studio's booking assistant. I can book any of our hair, beauty or wellness appointments, take a deposit if one's needed, or move or cancel a booking. What can I do for you?",
         "new_conversation_label": "Start again",
-        "input_placeholder": "Ask about an appointment…",
+        "input_placeholder": "Book or ask about an appointment…",
         "path": "demo/bookpulse",
         "demo": {
             "agent": "BookPulse",
-            "category": "AI receptionist",
-            "business_note": "Lumen & Lark, a sample hair and beauty salon",
+            "category": "AI booking assistant",
+            "business_note": "Lumen & Lark, a sample hair, beauty and wellness studio",
             "product_url": "/bookpulse",
             "suggestions": [
-                {"title": "Book a cut", "msg": "Can I book a cut and blow-dry this Saturday morning?"},
-                {"title": "Evening nails", "msg": "Any gel manicure slots on Thursday after 5?"},
-                {"title": "Prices", "msg": "How much is a full colour, and how long does it take?"},
-                {"title": "Cancellations", "msg": "What's your cancellation policy?"},
+                {"title": "Book with a deposit", "msg": "Can I book a full colour with Priya this Saturday?"},
+                {"title": "Book and pay in full", "msg": "I'd like a sports massage on Friday afternoon and to pay for it now."},
+                {"title": "Quick booking", "msg": "Any gel manicure slots on Thursday after 5?"},
+                {"title": "Deposits and cancellations", "msg": "Which services need a deposit, and what's your cancellation policy?"},
             ],
         },
     })

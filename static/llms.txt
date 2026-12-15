@@ -4,7 +4,7 @@
 
 ## Products
 
-- [BookPulse](https://amverio.co.uk/bookpulse): AI receptionist for salons, clinics and practices that books, reschedules and cancels appointments 24/7 and stays in sync with the calendar and staff availability.
+- [BookPulse](https://amverio.co.uk/bookpulse): AI booking assistant that books appointments for any service, takes a deposit or full payment through a secure link when needed, and sends confirmations and reminders to customers and notifications to staff. Works on websites, WhatsApp and Facebook Messenger.
 - [ShopFlow](https://amverio.co.uk/shopflow): AI sales assistant for online shops that helps customers find products, answers product questions, suggests add-ons and sends an instant Stripe checkout link.
 - [SitePulse](https://amverio.co.uk/sitepulse): AI website assistant that answers visitors' questions 24/7, qualifies them as leads, captures their details and passes hot leads to a CRM or team.
 - [DineSync](https://amverio.co.uk/dinesync): AI restaurant assistant that takes table bookings and takeaway or delivery orders in conversation, checks live availability and sends a secure payment link and receipt.
@@ -14,10 +14,15 @@
 Live demos on fictional sample businesses (payments use Stripe test mode):
 
 - [All live demos](https://amverio.co.uk/demo)
-- [BookPulse demo](https://amverio.co.uk/demo/bookpulse): book, move or cancel an appointment at Lumen & Lark, a sample salon.
+- [BookPulse demo](https://amverio.co.uk/demo/bookpulse): book, pay a deposit for, move or cancel an appointment at Lumen & Lark, a sample hair, beauty and wellness studio.
 - [ShopFlow demo](https://amverio.co.uk/demo/shopflow): find products and check out at Fernside Outdoor, a sample outdoor shop.
 - [SitePulse demo](https://amverio.co.uk/demo/sitepulse): ask Harbour Lane Accountants, a sample accountancy firm, a question and leave an enquiry.
 - [DineSync demo](https://amverio.co.uk/demo/dinesync): book a table or order food at The Copper Fork, a sample restaurant.
+
+## Pricing and free trial
+
+- [Pricing](https://amverio.co.uk/pricing): Basic £20 a month billed yearly (£30 monthly), Growth £49 (£69 monthly), Pro £119 (£149 monthly), and Custom plans; one-off £200 setup after the trial.
+- [Free 14-day trial](https://amverio.co.uk/trial): apply with your business details and Amverio builds an agent for you to try. No payments or system integrations during the trial.
 
 ## Company
 

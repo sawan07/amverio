@@ -55,6 +55,7 @@ import chat as chat_engine
 from twilio.request_validator import RequestValidator
 import whatsapp as whatsapp_layer
 import meta_whatsapp
+import messenger
 from twilio.twiml.messaging_response import MessagingResponse
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -473,6 +474,86 @@ def contact(req: ContactRequest, request: Request):
     return {"ok": True}
 
 
+# Free trial applications (/trial). Each entry: (field, label in the email, required, max length)
+TRIAL_FIELDS = [
+    ("name", "Your name", True, 120),
+    ("email", "Email", True, 200),
+    ("phone", "Phone", True, 40),
+    ("role", "Role", False, 60),
+    ("business_name", "Business name", True, 160),
+    ("business_type", "Type of business", True, 160),
+    ("address", "Business address", True, 300),
+    ("website", "Website", False, 300),
+    ("website_platform", "Website built with", True, 80),
+    ("agent", "Agent wanted", True, 60),
+    ("channels", "Channels wanted", False, 200),
+    ("opening_hours", "Opening hours", True, 1500),
+    ("services", "Services or products, prices and durations", True, 4000),
+    ("facilities", "Facilities", False, 1500),
+    ("booking_rules", "Booking, cancellation and payment rules", False, 2000),
+    ("staff", "Staff, rooms or resources", False, 1500),
+    ("faqs", "Common customer questions", False, 3000),
+    ("notify_email", "Send booking notifications to", True, 200),
+    ("existing_systems", "Existing booking, calendar, POS or CRM tools", False, 500),
+    ("notes", "Anything else", False, 3000),
+]
+_trial_requests: dict = {}
+TRIAL_MAX_PER_HOUR = 3
+
+
+@app.post("/api/trial")
+async def trial_application(request: Request):
+    """Free trial form (/trial). Emails the application to the Amverio inbox for the team to build the agent."""
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid form data.")
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="Invalid form data.")
+    if str(data.get("website_url_confirm", "")).strip():
+        return {"ok": True}  # honeypot filled: silently drop bots
+
+    clean, missing = {}, []
+    for key, label, required, max_len in TRIAL_FIELDS:
+        value = data.get(key, "")
+        if isinstance(value, list):
+            value = ", ".join(str(v) for v in value)
+        value = str(value or "").strip()[:max_len]
+        if required and not value:
+            missing.append(label)
+        clean[key] = value
+    if missing:
+        raise HTTPException(status_code=400, detail="Please fill in: " + ", ".join(missing) + ".")
+    for key in ("email", "notify_email"):
+        if not _EMAIL_RE.match(clean[key]):
+            raise HTTPException(status_code=400, detail="Please check the email addresses.")
+    if not data.get("consent"):
+        raise HTTPException(status_code=400, detail="Please tick the box to agree to be contacted about your trial.")
+
+    client_ip = (
+        request.headers.get("cf-connecting-ip")
+        or request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        or (request.client.host if request.client else "unknown")
+    )
+    now = time.time()
+    recent = [t for t in _trial_requests.get(client_ip, []) if now - t < 3600]
+    if len(recent) >= TRIAL_MAX_PER_HOUR:
+        raise HTTPException(status_code=429, detail="You've sent several applications already. Please call us on 020 3468 8882.")
+    recent.append(now)
+    _trial_requests[client_ip] = recent
+
+    sent = contact_form.send_trial_request(
+        [(label, clean[key]) for key, label, _, _ in TRIAL_FIELDS],
+        business_name=clean["business_name"], agent=clean["agent"], name=clean["name"], email=clean["email"],
+    )
+    if not sent:
+        raise HTTPException(
+            status_code=502,
+            detail="Sorry, we couldn't send your application. Please call us on 020 3468 8882 or email hello@amverio.co.uk.",
+        )
+    return {"ok": True}
+
+
 @app.post("/api/admin/login")
 def admin_login(req: AdminLoginRequest, request: Request, response: Response):
     client_ip = (
@@ -851,6 +932,83 @@ async def meta_whatsapp_webhook(request: Request, background: BackgroundTasks):
     return {"status": "ok", "accepted": accepted}
 
 
+# ---------------------------------------------------------------------------
+# Facebook Messenger (Meta Messenger Platform)
+#   GET  /webhooks/meta/messenger  -> Meta's one-off verification handshake
+#   POST /webhooks/meta/messenger  -> inbound messages and postbacks from the Facebook Page
+# The agent that answers is META_MESSENGER_DOMAIN (default "salon", BookPulse).
+# See docs/meta-messenger.md.
+# ---------------------------------------------------------------------------
+MESSENGER_FALLBACK_REPLY = "Sorry, I'm having a little trouble right now. Please try again in a few minutes."
+
+
+@app.get("/webhooks/meta/messenger")
+def messenger_verify(request: Request):
+    q = request.query_params
+    challenge = messenger.verify_webhook_challenge(
+        q.get("hub.mode"), q.get("hub.verify_token"), q.get("hub.challenge")
+    )
+    if challenge is None:
+        raise HTTPException(status_code=403, detail="Webhook verification failed.")
+    return PlainTextResponse(challenge)
+
+
+def _process_messenger_message(msg: dict) -> None:
+    """Runs in the background: show typing, ask the agent, send the reply. Never raises."""
+    psid = msg["psid"]
+    text = msg.get("text", "")
+    try:
+        messenger.send_action(psid, "mark_seen")
+        if not text:
+            reply = META_UNSUPPORTED_REPLY
+        else:
+            messenger.send_action(psid, "typing_on")
+            try:
+                reply = chat_engine.respond(
+                    session_id=messenger.session_key(psid), user_text=text, domain_id=messenger.agent_domain()
+                )
+            except Exception as e:
+                log.exception("Error generating Messenger agent reply for %s: %s", psid, e)
+                reply = MESSENGER_FALLBACK_REPLY
+        messenger.send_reply(psid, reply)
+    except Exception as e:
+        log.exception("Could not deliver Messenger reply to %s: %s", psid, e)
+
+
+@app.post("/webhooks/meta/messenger")
+async def messenger_webhook(request: Request, background: BackgroundTasks):
+    raw_body = await request.body()
+
+    # 1. Signature validation (X-Hub-Signature-256, signed with the Meta App Secret)
+    if not messenger.verify_signature(raw_body, request.headers.get("x-hub-signature-256")):
+        raise HTTPException(status_code=403, detail="Invalid Meta signature.")
+
+    try:
+        payload = json.loads(raw_body or b"{}")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload.")
+
+    # 2. Each inbound message: dedupe (Meta retries), open the 24h window, hand to the agent
+    _evict_stale_message_sids()
+    accepted = 0
+    for msg in messenger.parse_inbound(payload):
+        message_id = msg["message_id"]
+        if message_id:
+            if message_id in _processed_message_sids:
+                log.info("Ignoring duplicate Messenger message id: %s", message_id)
+                continue
+            _processed_message_sids[message_id] = time.time()
+        try:
+            messenger.record_inbound(msg["psid"], msg["text"], timestamp=messenger.inbound_timestamp(msg["timestamp"]))
+        except Exception as e:
+            log.warning("Could not record Messenger inbound for %s: %s", msg["psid"], e)
+        background.add_task(_process_messenger_message, msg)
+        accepted += 1
+
+    # Echoes, delivery/read receipts and duplicates land here too; always 200 so Meta stops retrying.
+    return {"status": "ok", "accepted": accepted}
+
+
 @app.get("/api/whatsapp/sessions/{phone}")
 def get_whatsapp_session_status(phone: str, request: Request):
     """Inspect WhatsApp session and 24-hour service window status."""
@@ -921,7 +1079,7 @@ for _path in domain.domain_paths():
 
 # --- Marketing site -------------------------------------------------------
 # amverio.co.uk serves the new marketing site (static/index.html plus one page
-# per agent, plus /about, /privacy, /terms and /contact). legacy.amverio.co.uk serves the previous homepage
+# per agent, plus /about, /privacy, /terms, /contact, /pricing and /trial). legacy.amverio.co.uk serves the previous homepage
 # (static/legacy/index.html); every other path on the legacy host (demo, admin,
 # API, webhooks) behaves exactly as on the main host, and all legacy responses
 # carry X-Robots-Tag: noindex so search engines only index the main site.
@@ -953,7 +1111,7 @@ def _static_page(filename: str):
     return handler
 
 
-for _slug in ("bookpulse", "shopflow", "sitepulse", "dinesync", "about", "privacy", "terms", "contact"):
+for _slug in ("bookpulse", "shopflow", "sitepulse", "dinesync", "about", "privacy", "terms", "contact", "pricing", "trial"):
     app.add_api_route(f"/{_slug}", _static_page(f"{_slug}.html"), methods=["GET", "HEAD"], include_in_schema=False)
 
 
