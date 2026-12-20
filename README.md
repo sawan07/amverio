@@ -79,6 +79,7 @@ AMVERIO_MODEL=gpt-4.1
 
 # Stripe Sandbox
 STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...   # webhook at /api/stripe/webhook; unsigned calls are refused
 
 # Brevo SMTP Relay
 BREVO_API_KEY=xsmtpsib-...

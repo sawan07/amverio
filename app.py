@@ -648,12 +648,49 @@ def order_success_page(request: Request, order_id: Optional[str] = None, session
     return FileResponse(os.path.join(_here, "static", "order-success.html"))
 
 
+STRIPE_WEBHOOK_TOLERANCE = 300  # seconds, Stripe's recommended default
+
+
+def _stripe_signature_ok(body: bytes, header: str, secret: str, now: Optional[float] = None) -> bool:
+    """Check a Stripe-Signature header (t=...,v1=...) against the raw body."""
+    import hashlib
+    import hmac
+    timestamp, signatures = None, []
+    for part in header.split(","):
+        key, _, value = part.strip().partition("=")
+        if key == "t":
+            timestamp = value
+        elif key == "v1":
+            signatures.append(value)
+    if not timestamp or not signatures:
+        return False
+    try:
+        ts = int(timestamp)
+    except ValueError:
+        return False
+    if abs((now if now is not None else time.time()) - ts) > STRIPE_WEBHOOK_TOLERANCE:
+        return False
+    expected = hmac.new(secret.encode(), f"{timestamp}.".encode() + body, hashlib.sha256).hexdigest()
+    return any(hmac.compare_digest(expected, sig) for sig in signatures)
+
+
 @app.post("/api/stripe/webhook")
 @app.post("/webhook/stripe")
 async def stripe_webhook(request: Request):
-    """Stripe Webhook handler to automatically mark orders as PAID on successful payment."""
+    """Stripe Webhook handler to automatically mark orders as PAID on successful payment.
+
+    Every request must carry a valid Stripe-Signature for STRIPE_WEBHOOK_SECRET;
+    without the secret set, all webhook calls are refused.
+    """
+    body = await request.body()
+    secret = os.environ.get("STRIPE_WEBHOOK_SECRET", "").strip()
+    if not secret:
+        log.warning("Stripe webhook refused: STRIPE_WEBHOOK_SECRET is not set")
+        raise HTTPException(status_code=503, detail="Webhook not configured")
+    if not _stripe_signature_ok(body, request.headers.get("stripe-signature", ""), secret):
+        log.warning("Stripe webhook refused: invalid signature")
+        raise HTTPException(status_code=400, detail="Invalid signature")
     try:
-        body = await request.body()
         event = json.loads(body.decode("utf-8"))
     except Exception as e:
         log.warning("Invalid Stripe webhook payload: %s", e)
